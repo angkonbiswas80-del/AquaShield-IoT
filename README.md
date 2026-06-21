@@ -61,20 +61,65 @@ The pipeline follows a highly decoupled microservice-like structure:
 
 1. **Edge Node (`simulator.py`, `main.py`):** Acts as the IoT sensor device, pushing data every few seconds.
 2. **Transit Node (`local_db.py`, InfluxDB):** The central time-series data warehouse.
-3. **UI Node (`dashboard.py`, Grafana):** Fetches real-time data using Flux queries and visualizes it instantly.
+3. **UI Node (`dashboard.py`, Grafana & Streamlit):** Fetches real-time data using Flux queries and visualizes it instantly.
 
-```text
-📁 AquaShield_IoT/
-├── 📁 edge_node/           # IoT Sensor Simulation & Alerts
-│   ├── simulator.py
-│   └── alert_manager.py
-├── 📁 transit_node/        # Database Connections & Sync
-│   ├── local_db.py
-│   └── cloud_sync.py
-├── 📁 ui_node/             # Custom Dashboards
-│   └── dashboard.py
-├── docker-compose.yml      # Multi-Container Orchestration
-└── main.py                 # The Engine (Pipeline Execution)
+📊 Topological Flow Diagram
+High-level data flow architecture (Designed in Draw.io)
+### System Architecture
+![Architecture Diagram](screenshots/architecture_diagram.png)
+
+📂 Priject Structure 
+AquaShield_IoT/
+├── cloud_node/
+│   ├── alert_manager.py         # Anomaly detection + automated email alerts
+│   └── cloud_sync.py            # Pushes buffered records to InfluxDB
+│
+├── edge_node/
+│   └── simulator.py             # Generates live sensor readings (Temp, DO, pH)
+│
+├── transit_node/
+│   └── local_db.py              # SQLite-based local buffering layer
+│
+├── ui_node/
+│   └── dashboard.py             # Streamlit live dashboard
+│
+├── screenshots/
+│   ├── 🖼️architecture_diagram.png # System architecture (draw.io)
+│   ├── 🖼️Console_Alert.png
+│   ├── 🖼️Data_Explorer.png
+│   ├── 🖼️Data_Pushed_InfluxDB.png
+│   ├── 🖼️Email_Detail.png
+│   ├── 🖼️Grafana_Analytics.png
+│   ├── 🖼️Master_View.png
+│   ├── 🖼️Mobile_Alert.png
+│   ├── 🖼️Sensor_Logs.png
+│   ├── 🖼️SQLite_buffer.png
+│   ├── 🖼️Startup.png
+│   ├── 🖼️Streamlit_Logs.png
+│   ├── 🖼️Sync_Success.png
+│   └── 🖼️UI_Dashboard.png
+│
+├── .env                          # Environment variables (DB keys, SMTP creds)
+├── .gitignore
+├── aquashield_local.db           # Local SQLite buffer
+├── docker-compose.yml            # InfluxDB + Grafana + engine orchestration
+├── main.py                       # Orchestrates Edge -> Transit -> Cloud pipeline
+└── README.md
+
+📁 Module Breakdown
+Node/
+Responsibility :
+
+edge_node/
+Simulates live sensor data — generates Temperature, Dissolved Oxygen & pH ticks
+transit_node/
+Buffers every reading locally in SQLite, guaranteeing zero data loss on network drop
+cloud_node/
+Syncs buffered records to InfluxDB; detects critical anomalies and dispatches email alerts
+ui_node/
+Streamlit dashboard for live metric cards + sensor log table
+screenshots/
+Visual evidence of the pipeline — logs, dashboards, alerts, and architecture diagram.
 
 ## ⚙️ Core Technical Features
 
@@ -93,3 +138,25 @@ The pipeline follows a highly decoupled microservice-like structure:
 * **Visualization:** Streamlit, Grafana
 
 ---
+
+⚙️ Getting Started (Local Setup)
+Method 1: Standard Python Setup
+Clone the repo and install dependencies:
+
+Bash
+git clone [https://github.com/angkonbiswas80-del/AquaShield.git](https://github.com/angkonbiswas80-del/AquaShield.git)
+
+pip install -r requirements.txt
+Run the simulation engine: python main.py
+
+Run the Streamlit UI: streamlit run ui_node/dashboard.py
+
+Method 2: The DevOps Way (Docker Compose) 🐳
+If you have Docker installed, you can spin up the entire isolated infrastructure (InfluxDB + Grafana + Python Engine) in one single command:
+
+Bash:
+
+docker compose up --build -d
+
+☁️ Future Scope (AWS Integration)
+This project is architected for seamless cloud migration. The upcoming phase includes deploying the database to Amazon Timestream/InfluxDB Cloud and hosting the UI on AWS EC2/Streamlit Community Cloud for global accessibility.
